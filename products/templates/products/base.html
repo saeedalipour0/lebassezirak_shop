@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}لباس‌زیرک | فروشگاه تخصصی لباس زیر{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pink-soft: #E8A0BF;
+            --black-soft: #2B2B2B;
+            --gold-light: #F2D18B;
+            --white: #FFFFFF;
+            --gray-light: #F8F9FA;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--gray-light);
+            color: var(--black-soft);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        main {
+            flex: 1;
+        }
+        
+        /* نوار ناوبری */
+        .navbar {
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray-light) 100%);
+            border-bottom: 3px solid var(--pink-soft);
+            box-shadow: 0 2px 15px rgba(43, 43, 43, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--pink-soft), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            color: var(--black-soft) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+        
+        .nav-link:hover {
+            color: var(--pink-soft) !important;
+            background-color: rgba(232, 160, 191, 0.1);
+        }
+        
+        /* دکمه‌ها */
+        .btn-primary {
+            background: linear-gradient(45deg, var(--pink-soft), #d48aab);
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #d48aab, var(--pink-soft));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(232, 160, 191, 0.4);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--pink-soft);
+            color: var(--pink-soft);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--pink-soft);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(232, 160, 191, 0.3);
+        }
+        
+        /* کارت محصولات */
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(43, 43, 43, 0.1);
+            background: white;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(43, 43, 43, 0.15);
+        }
+        
+        .product-card img {
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover img {
+            transform: scale(1.08);
+        }
+        
+        /* قیمت‌ها */
+        .price-old {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .price-new {
+            color: var(--pink-soft);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        /* بدج‌ها */
+        .badge-sale {
+            background: linear-gradient(45deg, var(--pink-soft), #dc3545);
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        
+        .badge-new {
+            background: linear-gradient(45deg, var(--gold-light), #e6b649);
+            color: var(--black-soft);
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        
+        /* هدر بخش‌ها */
+        .section-header {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+        
+        .section-header h2 {
+            color: var(--black-soft);
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+            font-size: 2.2rem;
+        }
+        
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            right: 0;
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(45deg, var(--pink-soft), var(--gold-light));
+            border-radius: 4px;
+        }
+        
+        /* هیرو سکشن */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(232, 160, 191, 0.15) 0%, rgba(242, 209, 139, 0.1) 100%);
+            border-radius: 25px;
+            padding: 5rem 2rem;
+            margin-bottom: 4rem;
+            border: 2px solid rgba(232, 160, 191, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(232, 160, 191, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        .hero-section h1 {
+            background: linear-gradient(45deg, var(--black-soft), var(--pink-soft));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-size: 3.5rem;
+        }
+        
+        /* فوتر */
+        footer {
+            background: linear-gradient(135deg, var(--black-soft) 0%, #1a1a1a 100%);
+            color: white;
+            margin-top: auto;
+            padding: 4rem 0 2rem;
+        }
+        
+        /* انیمیشن‌ها */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* لوگوی برند */
+        .brand-logo {
+            font-weight: 800;
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--pink-soft), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+        
+        .brand-slogan {
+            font-size: 0.9rem;
+            color: var(--black-soft);
+            opacity: 0.8;
+            font-weight: 300;
+        }
+        
+        /* آیکون‌ها */
+        .bi {
+            margin-left: 5px;
+        }
+        
+        /* استایل‌های سفارشی */
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0.75rem 0;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--pink-soft);
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--black-soft);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--pink-soft);
+            box-shadow: 0 0 0 0.2rem rgba(232, 160, 191, 0.25);
+        }
+        
+        .alert {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .pagination .page-link {
+            color: var(--pink-soft);
+            border: 2px solid var(--pink-soft);
+            margin: 0 3px;
+            border-radius: 10px;
+        }
+        
+        .pagination .page-link:hover {
+            background-color: var(--pink-soft);
+            color: white;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: var(--pink-soft);
+            border-color: var(--pink-soft);
+        }
+        
+        /* دسته‌بندی‌ها */
+        .category-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--pink-soft);
+            box-shadow: 0 15px 30px rgba(232, 160, 191, 0.2);
+        }
+        
+        /* ویژگی‌های محصول */
+        .product-features .badge {
+            background-color: rgba(232, 160, 191, 0.1);
+            color: var(--black-soft);
+            border: 1px solid rgba(232, 160, 191, 0.3);
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        /* اسکرول بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--pink-soft), var(--gold-light));
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #d48aab, #e6b649);
+        }
+        
+        /* استایل برای موبایل */
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .brand-logo {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- نوار ناوبری -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'products:home' %}">
+                <span class="brand-logo">لباس‌زیرک</span>
+                <small class="brand-slogan d-block">ZirekStyle</small>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:home' %}">
+                            <i class="bi bi-house"></i>خانه
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:product_list' %}">
+                            <i class="bi bi-grid"></i>همه محصولات
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-tags"></i>دسته‌بندی‌ها
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for category in categories %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'products:category_detail' category.slug %}">
+                                    {{ category.name }} ({{ category.get_gender_display }})
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-info-circle"></i> درباره ما
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-telephone"></i> تماس با ما
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-primary me-2 position-relative">
+                        <i class="bi bi-cart3"></i> سبد خرید
+                        {% if user.is_authenticated and user.cart.get_total_items > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ user.cart.get_total_items }}
+                        </span>
+                        {% endif %}
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-person-circle"></i> پروفایل</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-heart"></i> علاقه‌مندی‌ها</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-bag-check"></i> سفارشات من</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'admin:logout' %}"><i class="bi bi-box-arrow-left"></i> خروج</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'admin:login' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person"></i> ورود / ثبت‌نام
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوای اصلی -->
+    <main class="container my-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                        {% elif message.tags == 'error' %}
+                        <i class="bi bi-exclamation-circle-fill text-danger me-2 fs-5"></i>
+                        {% elif message.tags == 'warning' %}
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2 fs-5"></i>
+                        {% else %}
+                        <i class="bi bi-info-circle-fill text-primary me-2 fs-5"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- فوتر -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="brand-logo mb-3">لباس‌زیرک</h5>
+                    <p class="text-light opacity-75 mb-3">
+                        فروشگاه تخصصی لباس زیر با بهترین کیفیت، طراحی‌های مدرن و خدمات پس از فروش عالی
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="text-light opacity-75 me-3"><i class="bi bi-instagram fs-5"></i></a>
+                        <a href="#" class="text-light opacity-75 me-3"><i class="bi bi-telegram fs-5"></i></a>
+                        <a href="#" class="text-light opacity-75"><i class="bi bi-whatsapp fs-5"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-3 col-6 mb-4">
+                    <h6 class="text-white mb-3">دسترسی سریع</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'products:home' %}" class="text-light opacity-75 text-decoration-none">خانه</a></li>
+                        <li class="mb-2"><a href="{% url 'products:product_list' %}" class="text-light opacity-75 text-decoration-none">محصولات</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">درباره ما</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">تماس با ما</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-3 col-6 mb-4">
+                    <h6 class="text-white mb-3">خدمات مشتریان</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">سوالات متداول</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">راهنمای اندازه</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">شرایط بازگشت</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">حریم خصوصی</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="text-white mb-3">اطلاعات تماس</h6>
+                    <div class="text-light opacity-75">
+                        <p class="mb-2">
+                            <i class="bi bi-globe me-2"></i> lebassezirak.com
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-envelope me-2"></i> info@lebassezirak.com
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-telephone me-2"></i> 09121253166
+                        </p>
+                        <p class="mb-0">
+                            <i class="bi bi-geo-alt me-2"></i> ایران - تهران - پردیس
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="bg-light opacity-25 my-4">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-light opacity-75 mb-0">
+                        &copy; ۲۰۲۵ لباس‌زیرک. تمام حقوق محفوظ است.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <img src="https://img.icons8.com/color/48/000000/secure-payment.png" alt="پرداخت امن" height="30" class="me-2">
+                    <img src="https://img.icons8.com/color/48/000000/delivery--v1.png" alt="ارسال سریع" height="30" class="me-2">
+                    <img src="https://img.icons8.com/color/48/000000/guarantee.png" alt="تضمین کیفیت" height="30">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // انیمیشن برای کارت‌ها
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in-up');
+            });
+            
+            // انیمیشن برای المان‌های دارای کلاس float-animation
+            const floatElements = document.querySelectorAll('.float-animation');
+            floatElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.5}s`;
+            });
+        });
+        
+        // اسکرول نرم
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,539 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{{ product.name }} - لباس‌زیرک{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row fade-in-up">
+        <div class="col-md-6 mb-4">
+            <div class="product-image-container position-relative overflow-hidden rounded shadow bg-light">
+                {% if product.main_image %}
+                <img src="{{ product.main_image.url }}" class="img-fluid w-100" alt="{{ product.name }}" 
+                     style="max-height: 500px; object-fit: contain; display: block;">
+                {% else %}
+                <img src="https://via.placeholder.com/500x500/2B2B2B/E8A0BF?text=ZirekStyle" 
+                     class="img-fluid w-100" alt="بدون تصویر"
+                     style="max-height: 500px; object-fit: contain; display: block;">
+                {% endif %}
+                
+                {% if product.has_discount %}
+                <span class="badge badge-sale position-absolute top-0 start-0 m-3 fs-6 px-3 py-2">
+                    تخفیف {{ product.discount_percentage }}%
+                </span>
+                {% endif %}
+                {% if product.is_new %}
+                <span class="badge badge-new position-absolute top-0 end-0 m-3 fs-6 px-3 py-2">جدید</span>
+                {% endif %}
+            </div>
+            
+            {% if product.images.all %}
+            <div class="row mt-3 g-2">
+                {% for image in product.images.all %}
+                <div class="col-3">
+                    <div class="thumbnail-container">
+                        <img src="{{ image.image.url }}" class="img-fluid rounded cursor-pointer" 
+                             alt="{{ image.alt_text }}" style="height: 80px; object-fit: contain; width: 100%;"
+                             onclick="changeMainImage('{{ image.image.url }}')">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'products:category_detail' product.category.slug %}" class="text-decoration-none">{{ product.category.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="fw-bold mb-3 text-dark">{{ product.name }}</h1>
+            
+            {% if product.brand %}
+            <p class="text-muted mb-3">
+                <i class="bi bi-tags me-2"></i> برند: <span class="fw-medium">{{ product.brand.name }}</span>
+            </p>
+            {% endif %}
+            
+            <div class="price-section mb-4 p-3 bg-light rounded">
+                {% if product.has_discount %}
+                <div class="d-flex align-items-center mb-2">
+                    <span class="price-old text-muted text-decoration-line-through h5 me-3">
+                        {{ product.price|floatformat:0 }} تومان
+                    </span>
+                    <span class="badge badge-sale fs-6 px-3">تخفیف ویژه</span>
+                </div>
+                <span class="price-new fw-bold h3 text-primary">
+                    {{ product.get_final_price|floatformat:0 }} تومان
+                </span>
+                {% else %}
+                <span class="price-new fw-bold h3 text-primary">
+                    {{ product.get_final_price|floatformat:0 }} تومان
+                </span>
+                {% endif %}
+            </div>
+            
+            <div class="product-info mb-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="info-card p-3 border rounded">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-palette me-2"></i> رنگ:</strong><br>
+                                <span class="badge bg-white text-dark border mt-2 px-3 py-2">{{ product.get_color_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-card p-3 border rounded">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-gear me-2"></i> جنس:</strong><br>
+                                <span class="badge bg-white text-dark border mt-2 px-3 py-2">{{ product.get_material_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    {% if product.size %}
+                    <div class="col-sm-6">
+                        <div class="info-card p-3 border rounded">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-rulers me-2"></i> سایز:</strong><br>
+                                <span class="badge bg-white text-dark border mt-2 px-3 py-2">{{ product.get_size_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if product.bra_size %}
+                    <div class="col-sm-6">
+                        <div class="info-card p-3 border rounded">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-bra me-2"></i> سایز سوتین:</strong><br>
+                                <span class="badge bg-white text-dark border mt-2 px-3 py-2">{{ product.bra_size }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <div class="info-card p-3 border rounded">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-box me-2"></i> موجودی:</strong><br>
+                                <span class="badge {% if product.is_in_stock %}bg-success{% else %}bg-danger{% endif %} fs-6 mt-2 px-3 py-2">
+                                    {{ product.get_stock_status }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ویژگی‌های تخصصی -->
+            {% if product.is_wireless or product.is_padded or product.is_push_up or product.has_lace or product.is_seamless %}
+            <div class="special-features mb-4">
+                <h5 class="mb-3 text-dark">ویژگی‌های تخصصی</h5>
+                <div class="row g-2">
+                    {% if product.is_wireless %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">بدون سیم</span>
+                    </div>
+                    {% endif %}
+                    {% if product.is_padded %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">فوم دار</span>
+                    </div>
+                    {% endif %}
+                    {% if product.is_push_up %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">پوش آپ</span>
+                    </div>
+                    {% endif %}
+                    {% if product.has_lace %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">توری دار</span>
+                    </div>
+                    {% endif %}
+                    {% if product.is_seamless %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">بی‌درز</span>
+                    </div>
+                    {% endif %}
+                    {% if product.support_level %}
+                    <div class="col-sm-6 col-6 mb-2">
+                        <span class="badge bg-info text-dark w-100 py-2">سطح حمایت: {{ product.get_support_level_display }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- دکمه‌های اقدام -->
+            {% if product.is_in_stock %}
+            <div class="action-buttons mb-4">
+                <form method="post" action="{% url 'cart:add_to_cart' product.id %}" class="d-grid gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold">
+                        <i class="bi bi-cart-plus me-2"></i> افزودن به سبد خرید
+                    </button>
+                </form>
+                <div class="d-grid mt-2">
+                    <button class="btn btn-outline-primary py-3">
+                        <i class="bi bi-heart me-2"></i> افزودن به علاقه‌مندی‌ها
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning border-0 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">این محصول در حال حاضر ناموجود است</h5>
+                        <small class="text-muted">می‌توانید از محصولات مشابه در همین دسته‌بندی دیدن کنید.</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- اطلاعات اضافی -->
+            <div class="additional-info">
+                <div class="accordion shadow-sm" id="productAccordion">
+                    {% if product.care_instructions %}
+                    <div class="accordion-item border-0 mb-2">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#careInstructions">
+                                <i class="bi bi-droplet me-2"></i> دستورات شستشو و نگهداری
+                            </button>
+                        </h2>
+                        <div id="careInstructions" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                            <div class="accordion-body">
+                                {{ product.care_instructions|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="accordion-item border-0">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed rounded" type="button" data-bs-toggle="collapse" data-bs-target="#deliveryInfo">
+                                <i class="bi bi-truck me-2"></i> اطلاعات ارسال و بازگشت
+                            </button>
+                        </h2>
+                        <div id="deliveryInfo" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-5 me-2">🕐</span>
+                                            <div>
+                                                <strong>ارسال رایگان</strong>
+                                                <p class="mb-0 text-muted small">برای خریدهای بالای ۲۰۰,۰۰۰ تومان</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-5 me-2">📦</span>
+                                            <div>
+                                                <strong>ارسال سریع</strong>
+                                                <p class="mb-0 text-muted small">طی ۲-۴ روز کاری به سراسر ایران</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-5 me-2">↩️</span>
+                                            <div>
+                                                <strong>بازگشت کالا</strong>
+                                                <p class="mb-0 text-muted small">تا ۷ روز پس از دریافت</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="d-flex align-items-center">
+                                            <span class="fs-5 me-2">🔒</span>
+                                            <div>
+                                                <strong>تضمین اصل بودن</strong>
+                                                <p class="mb-0 text-muted small">کالا با گارانتی اصالت</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- توضیحات کامل محصول -->
+    <div class="row mt-5 fade-in-up">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h4 class="mb-0 text-dark"><i class="bi bi-card-text me-2"></i> توضیحات کامل محصول</h4>
+                </div>
+                <div class="card-body">
+                    <div class="product-description">
+                        {{ product.description|linebreaks }}
+                    </div>
+                    
+                    {% if product.material_composition %}
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h5 class="text-dark">ترکیبات مواد:</h5>
+                        <p class="text-muted mb-0">{{ product.material_composition }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- محصولات مرتبط -->
+    {% if related_products %}
+    <div class="row mt-5 fade-in-up">
+        <div class="col-12">
+            <div class="section-header mb-4">
+                <h2 class="text-dark"><i class="bi bi-tags me-2"></i> محصولات مرتبط</h2>
+                <p class="text-muted">شاید این محصولات هم برای شما جذاب باشند</p>
+            </div>
+            <div class="row g-4">
+                {% for related_product in related_products %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card product-card h-100 border-0 shadow-sm hover-shadow">
+                        <div class="position-relative">
+                            {% if related_product.main_image %}
+                            <img src="{{ related_product.main_image.url }}" class="card-img-top" alt="{{ related_product.name }}" 
+                                 style="height: 250px; object-fit: contain; background-color: #f8f9fa;">
+                            {% else %}
+                            <img src="https://via.placeholder.com/300x250/2B2B2B/E8A0BF?text=ZirekStyle" 
+                                 class="card-img-top" alt="بدون تصویر" style="height: 250px; object-fit: contain; background-color: #f8f9fa;">
+                            {% endif %}
+                            
+                            {% if related_product.has_discount %}
+                            <span class="badge badge-sale position-absolute top-0 start-0 m-2 px-2 py-1">تخفیف {{ related_product.discount_percentage }}%</span>
+                            {% endif %}
+                            {% if related_product.is_new %}
+                            <span class="badge badge-new position-absolute top-0 end-0 m-2 px-2 py-1">جدید</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-bold text-dark">{{ related_product.name }}</h6>
+                            <p class="card-text text-muted small mb-2">{{ related_product.category.name }}</p>
+                            
+                            <div class="price-section mt-auto">
+                                {% if related_product.has_discount %}
+                                <span class="price-old text-muted text-decoration-line-through small">
+                                    {{ related_product.price|floatformat:0 }} تومان
+                                </span>
+                                <br>
+                                <span class="price-new fw-bold text-primary">
+                                    {{ related_product.get_final_price|floatformat:0 }} تومان
+                                </span>
+                                {% else %}
+                                <span class="price-new fw-bold text-primary">
+                                    {{ related_product.get_final_price|floatformat:0 }} تومان
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-white border-0 pt-0">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'products:product_detail' related_product.slug %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i> مشاهده جزئیات
+                                </a>
+                                {% if related_product.is_in_stock %}
+                                <form method="post" action="{% url 'cart:add_to_cart' related_product.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        <i class="bi bi-cart-plus me-1"></i> افزودن به سبد
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button class="btn btn-outline-secondary btn-sm" disabled>
+                                    <i class="bi bi-x-circle me-1"></i> ناموجود
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function changeMainImage(imageUrl) {
+    const mainImage = document.querySelector('.product-image-container img');
+    mainImage.src = imageUrl;
+    
+    // افزودن انیمیشن هنگام تغییر تصویر
+    mainImage.style.opacity = '0.7';
+    setTimeout(() => {
+        mainImage.style.opacity = '1';
+    }, 150);
+}
+
+// انیمیشن برای اسکرول به بخش‌ها
+document.addEventListener('DOMContentLoaded', function() {
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    accordionItems.forEach((item, index) => {
+        item.style.animationDelay = `${index * 0.1}s`;
+        item.classList.add('fade-in-up');
+    });
+    
+    // افزودن انیمیشن hover به کارت محصولات
+    const productCards = document.querySelectorAll('.product-card');
+    productCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'all 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+
+<style>
+.product-image-container {
+    position: relative;
+    background-color: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    border-radius: 12px;
+}
+
+.thumbnail-container {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    padding: 2px;
+}
+
+.thumbnail-container:hover {
+    border-color: var(--primary-color);
+    transform: scale(1.05);
+}
+
+.cursor-pointer {
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: rgba(232, 160, 191, 0.1);
+    color: var(--black-soft);
+    box-shadow: none;
+}
+
+.product-description {
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+.action-buttons .btn {
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.action-buttons .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.badge-sale {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+}
+
+.badge-new {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    color: white;
+}
+
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+
+.hover-shadow:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.info-card {
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.info-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* استایل برای ناوبری */
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: #6c757d;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-color);
+}
+
+.breadcrumb-item.active {
+    color: var(--black-soft);
+}
+
+/* بهبود استایل برای موبایل */
+@media (max-width: 768px) {
+    .product-image-container {
+        min-height: 300px;
+    }
+    
+    .price-section .h3 {
+        font-size: 1.5rem;
+    }
+    
+    .action-buttons .btn-lg {
+        padding: 12px;
+    }
+}
+</style>
+{% endblock %}

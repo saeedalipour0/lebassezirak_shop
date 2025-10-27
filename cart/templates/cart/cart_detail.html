@@ -1,0 +1,187 @@
+{% extends 'products/base.html' %}
+
+{% block title %}سبد خرید - لباس‌زیرک{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'products:home' %}">خانه</a></li>
+                <li class="breadcrumb-item active">سبد خرید</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">🛒 سبد خرید شما</h1>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if cart.items.all %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">محصولات انتخابی</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for item in cart.items.all %}
+                        <div class="cart-item border-bottom p-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    {% if item.product.main_image %}
+                                    <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}" 
+                                         class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/80x80/2B2B2B/E8A0BF?text=Zirek" 
+                                         alt="بدون تصویر" class="img-fluid rounded">
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">{{ item.product.name }}</h6>
+                                    <p class="text-muted small mb-0">
+                                        {{ item.product.get_color_display }} | 
+                                        {{ item.product.get_size_display }}
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        {{ item.product.get_final_price|floatformat:0 }} تومان
+                                    </p>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <form method="post" action="{% url 'cart:update_cart_item' item.id %}" class="d-flex align-items-center">
+                                        {% csrf_token %}
+                                        <button type="button" class="btn btn-outline-secondary btn-sm quantity-btn" 
+                                                onclick="decreaseQuantity({{ item.id }})">-</button>
+                                        
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                               min="1" max="{{ item.product.stock_quantity }}"
+                                               class="form-control form-control-sm mx-2 text-center" 
+                                               style="width: 70px;" 
+                                               onchange="updateQuantity({{ item.id }}, this.value)"
+                                               id="quantity-{{ item.id }}">
+                                        
+                                        <button type="button" class="btn btn-outline-secondary btn-sm quantity-btn" 
+                                                onclick="increaseQuantity({{ item.id }})">+</button>
+                                    </form>
+                                </div>
+                                
+                                <div class="col-md-2 text-center">
+                                    <strong class="text-primary">{{ item.get_total_price|floatformat:0 }} تومان</strong>
+                                </div>
+                                
+                                <div class="col-md-1 text-center">
+                                    <a href="{% url 'cart:remove_from_cart' item.id %}" 
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="return confirm('آیا از حذف این محصول اطمینان دارید؟')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">خلاصه سفارش</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>تعداد کالاها:</span>
+                            <span>{{ cart.get_total_items }} عدد</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>مبلغ کل:</span>
+                            <span class="fw-bold text-primary">{{ cart.get_total_price|floatformat:0 }} تومان</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'products:product_list' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-left"></i> ادامه خرید
+                            </a>
+                            <button class="btn btn-primary" disabled>
+                                <i class="bi bi-credit-card"></i> پرداخت نهایی
+                                <small class="d-block mt-1">(به زودی فعال می‌شود)</small>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 p-3 rounded" style="background-color: #f8f9fa;">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i>
+                                هزینه ارسال در مرحله پرداخت محاسبه خواهد شد
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-cart-x" style="font-size: 4rem; color: #E8A0BF;"></i>
+            </div>
+            <h3 class="text-muted mb-3">سبد خرید شما خالی است</h3>
+            <p class="text-muted mb-4">می‌توانید از محصولات متنوع ما دیدن کنید</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-bag me-2"></i> مشاهده محصولات
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function increaseQuantity(itemId) {
+    const input = document.getElementById('quantity-' + itemId);
+    const max = parseInt(input.max);
+    if (input.value < max) {
+        input.value = parseInt(input.value) + 1;
+        updateQuantity(itemId, input.value);
+    }
+}
+
+function decreaseQuantity(itemId) {
+    const input = document.getElementById('quantity-' + itemId);
+    if (input.value > 1) {
+        input.value = parseInt(input.value) - 1;
+        updateQuantity(itemId, input.value);
+    }
+}
+
+function updateQuantity(itemId, quantity) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = '/cart/update/' + itemId + '/';
+    
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfmiddlewaretoken';
+    csrfInput.value = '{{ csrf_token }}';
+    form.appendChild(csrfInput);
+    
+    const quantityInput = document.createElement('input');
+    quantityInput.type = 'hidden';
+    quantityInput.name = 'quantity';
+    quantityInput.value = quantity;
+    form.appendChild(quantityInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+{% endblock %}
